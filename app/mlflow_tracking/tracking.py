@@ -39,6 +39,8 @@ EXPERIMENTS = ['shopsense-forecasting', 'shopsense-churn', 'shopsense-segmentati
 def _mlflow():
     import mlflow
     warnings.filterwarnings('ignore', module='mlflow')
+    if TRACKING_URI.startswith('sqlite:///'):  # SQLite will not create missing folders
+        Path(TRACKING_URI.replace('sqlite:///', '', 1)).parent.mkdir(parents=True, exist_ok=True)
     mlflow.set_tracking_uri(TRACKING_URI)
     return mlflow
 

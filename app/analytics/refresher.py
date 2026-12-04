@@ -8,6 +8,7 @@ orders arrive. Requests keep getting the last result instantly meanwhile.
 from __future__ import annotations
 
 import logging
+import os
 import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
@@ -30,6 +31,10 @@ def submit(key: str, fn, min_interval: float) -> bool:
 
     def run():
         try:
+            try:  # lower this thread's CPU priority so request threads are scheduled first (Linux)
+                os.setpriority(os.PRIO_PROCESS, threading.get_native_id(), 10)
+            except (AttributeError, OSError):
+                pass
             fn()
         except Exception:  # a failed refresh keeps serving the previous result
             log.exception('background refresh %s failed', key)

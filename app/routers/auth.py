@@ -1,4 +1,8 @@
 """Authentication and vendor/customer sign-up."""
+import os
+
+import anyio
+from fastapi.concurrency import run_in_threadpool
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -49,12 +53,24 @@ def register_customer(payload: CustomerRegister, db: Session = Depends(get_db)):
     return user
 
 
+# Password checks are deliberately slow (480,000 PBKDF2 rounds). They run on their own small set of threads,
+# at most half the CPU cores per worker, so a burst of sign-ins queues up here instead of taking every worker
+# thread and core from the analytics endpoints (found in the Milestone 4 load test).
+_password_checks = anyio.CapacityLimiter(max(1, (os.cpu_count() or 2) // 2))
+
+
 @router.post('/login', response_model=TokenResponse)
-def login(payload: LoginRequest, db: Session = Depends(get_db)):
-    user = db.scalar(select(User).where(User.email == str(payload.email).lower()))
-    if not user or not verify_password(payload.password, user.password_hash):
+async def login(payload: LoginRequest, db: Session = Depends(get_db)):
+    def lookup():
+        user = db.scalar(select(User).where(User.email == str(payload.email).lower()))
+        found = (user.password_hash, create_token(user)) if user else (None, None)
+        db.close()  # release the connection before the slow password check
+        return found
+    password_hash, token = await run_in_threadpool(lookup)
+    if not password_hash or not await anyio.to_thread.run_sync(
+            verify_password, payload.password, password_hash, limiter=_password_checks):
         raise HTTPException(401, 'Invalid email or password')
-    return TokenResponse(access_token=create_token(user))
+    return TokenResponse(access_token=token)
 
 
 @router.get('/me', response_model=UserOut)

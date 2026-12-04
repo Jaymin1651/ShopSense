@@ -9,6 +9,7 @@ the next request while repeat requests stay fast.
 from __future__ import annotations
 
 import json
+import os
 import threading
 import time
 from datetime import datetime, timezone
@@ -36,7 +37,9 @@ _LOCK = threading.Lock()
 CACHE_SECONDS = 900
 
 
-MODEL_REFRESH_SECONDS = 120   # at most one background rebuild per model every 2 minutes
+# At most one background rebuild per cached model every 15 minutes (models change slowly; the scheduler
+# also retrains nightly). Rebuilding on every burst of orders starved requests under load (Milestone 4 test).
+MODEL_REFRESH_SECONDS = int(os.getenv('SHOPSENSE_MODEL_REFRESH_SECONDS', '900'))
 STALE_LIMIT_SECONDS = 21600   # after 6 hours without a rebuild, rebuild inside the request
 
 
@@ -175,7 +178,7 @@ def forecaster(db: Session) -> tuple[DemandForecaster | None, pd.DataFrame]:
         registered, label = production_forecaster()
         if registered is not None:
             return registered, weekly, label
-        return DemandForecaster(n_estimators=150).fit(weekly), weekly, 'Random Forest trained in-process'
+        return DemandForecaster(n_estimators=150, n_jobs=1).fit(weekly), weekly, 'Random Forest trained in-process'
     model, weekly, label = _cached('forecaster', sales_fingerprint(db), build, db)
     _FORECAST_SOURCE['label'] = label
     return model, weekly

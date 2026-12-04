@@ -24,6 +24,10 @@ jobs:
         run: alembic upgrade head
       - name: Run tests
         run: pytest -q
+      - name: API reference matches the code
+        env:
+          DATABASE_URL: sqlite:///./ci_docs.db
+        run: python -m scripts.build_api_docs --check
       - name: Compile Python source
         run: python -m compileall -q app dashboard scripts
       - name: Ensure no accidental changes in schema

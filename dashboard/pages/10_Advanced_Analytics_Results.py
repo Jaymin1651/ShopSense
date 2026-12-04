@@ -9,11 +9,11 @@ import streamlit as st
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from ui import AMBER, MUTED, TEAL, api, apply_style, note, pill, require_user  # noqa: E402
 
-st.set_page_config(page_title='ShopSense | Milestone 3', page_icon='🛍️', layout='wide')
+st.set_page_config(page_title='ShopSense | Advanced Analytics results', page_icon='🛍️', layout='wide')
 apply_style()
 require_user('admin', 'vendor')
 
-st.title('Milestone 3 results')
+st.title('Advanced Analytics, APIs & Reporting')
 report = api('GET', '/api/evaluation/milestone3')
 if not report or report.get('available') is False:
     st.info('No evaluation yet. With the API running, run `python -m scripts.evaluate_milestone3`.')

@@ -156,3 +156,29 @@ class AnalyticsSnapshot(Base):
     payload: Mapped[str] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow)
     __table_args__ = (Index('ix_snapshot_name_scope', 'name', 'scope', unique=True),)
+
+
+class UATResponse(Base):
+    """One user-acceptance-testing questionnaire (Milestone 4).
+
+    Ratings are 1-5 (1 = very dissatisfied / strongly disagree, 5 = very
+    satisfied / strongly agree). ``source`` is 'in_app' for the feedback page
+    or 'import' for answers collected on paper or in an online form.
+    """
+    __tablename__ = 'uat_responses'
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int | None] = mapped_column(ForeignKey('users.id'), nullable=True)
+    role: Mapped[str] = mapped_column(String(20), index=True)  # admin, vendor, customer
+    tester: Mapped[str] = mapped_column(String(120), default='')
+    tasks_completed: Mapped[int] = mapped_column(Integer, default=0)
+    tasks_total: Mapped[int] = mapped_column(Integer, default=0)
+    q_overall: Mapped[int] = mapped_column(Integer)
+    q_ease: Mapped[int] = mapped_column(Integer)
+    q_dashboards: Mapped[int] = mapped_column(Integer)
+    q_accuracy: Mapped[int] = mapped_column(Integer)
+    q_insights: Mapped[int] = mapped_column(Integer)
+    q_speed: Mapped[int] = mapped_column(Integer)
+    would_recommend: Mapped[int] = mapped_column(Integer)
+    comments: Mapped[str] = mapped_column(Text, default='')
+    source: Mapped[str] = mapped_column(String(20), default='in_app')
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, index=True)

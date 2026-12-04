@@ -116,9 +116,37 @@ With Docker, `docker compose up --build` also starts the `scheduler` and `mlflow
 | Dashboard consistency ≥ 99% | 100% | Yes | 193 of 193 live reads equal a direct database count while orders arrive |
 | Workflow success 100% | 100% | Yes | 36 of 36 scheduled runs across 6 jobs |
 
-Measured on one shared CPU core with SQLite and 17,800 synthetic orders. Load sweep p95: 10 users 88 ms, 25 users 169 ms, 50 users 244 ms. Heavier analytics panels refresh in the background at most every 30 s and show how many orders behind they are; live KPIs are always exact. See [the Milestone 3 guide](docs/MILESTONE3_GUIDE.md) and [the evaluation report](reports/MILESTONE3_EVALUATION.md).
+Measured on one shared CPU core with SQLite and 17,800 synthetic orders. Load sweep p95: 10 users 88 ms, 25 users 169 ms, 50 users 244 ms. Heavier analytics panels refresh in the background at most every 30 s (60 s since Milestone 4) and show how many orders behind they are; live KPIs are always exact. See [the Milestone 3 guide](docs/MILESTONE3_GUIDE.md) and [the evaluation report](reports/MILESTONE3_EVALUATION.md).
+
+## Milestone 4: optimization, testing and finalization
+
+```bash
+alembic upgrade head                                   # adds uat_responses
+python -m scripts.generate_large_dataset               # 106,844 synthetic transactions in data/large (~40 s)
+python -m scripts.seed_milestone2 --data data/large    # load them into the database you point DATABASE_URL at
+python -m app.scheduler --run all                      # seven workflows, including the new monitor_models
+python -m pytest                                       # unit, integration, regression and documentation tests
+python -m scripts.evaluate_milestone4 --stages scale   # time every pipeline on 100,000+ transactions
+python -m scripts.evaluate_milestone4 --stages load --users 100,250,500   # with the API running (Locust)
+python -m scripts.validate_docs                        # 16 documentation checks
+```
+
+New in the app: **Executive dashboard** (admin and vendor, with a one-page PDF), **System status** (every component checked live, model monitoring, application log), **Acceptance testing** (tasks and questionnaire for every role; admins see the score). The results pages are now named after what each milestone delivered: *Inventory Intelligence & Customer Analytics* (M2), *Advanced Analytics, APIs & Reporting* (M3) and *Optimization, Testing & Finalization* (M4).
+
+| Criterion (plan) | Measured | Met | How |
+| --- | --- | --- | --- |
+| Analytics at 100,000+ transactions within operational limits | 106,844 transactions | Yes | 19 pipelines and workflows timed cold, all within their limits; peak memory 848 MB (limit 2 GB); 7 of 7 totals match the source data to the cent |
+| API p95 under load | 180 ms at 100 users, 265 ms at 250 users | Yes, up to 250 users | Locust, steady state, 0 errors |
+| Load test at 500 users (plan step) | p95 2.6 s, 0 errors, 70 requests/s | No (latency) | CPU-bound: API, SQLite and Locust shared one 2-core machine; size up for 500 users (see the deployment guide) |
+| UAT satisfaction ≥ 85% (admins and vendors) | Collecting responses | Not yet | Needs at least 10 real admin and vendor responses in **Acceptance testing**; nothing is filled in by hand |
+| Documentation complete and validated | 16 of 16 checks | Yes | `scripts/validate_docs.py`, also run by the test suite and CI |
+
+Deployment: `deployment/docker-compose.prod.yml` (one server) or `render.yaml` (Render blueprint); see [the deployment guide](docs/DEPLOYMENT_GUIDE.md). Full method, the five load-test problems found and fixed, and viva notes: [the Milestone 4 guide](docs/MILESTONE4_GUIDE.md). Measured report: [reports/MILESTONE4_EVALUATION.md](reports/MILESTONE4_EVALUATION.md).
 
 ## Project documentation and mentor guide
+
+- **[Milestone 4 Guide](docs/MILESTONE4_GUIDE.md)** — executive KPIs, system status, model monitoring, 100k-transaction scale test, load tests, UAT, deployment, documentation set and viva notes.
+- Operating the platform: [Architecture](docs/ARCHITECTURE.md), [Deployment guide](docs/DEPLOYMENT_GUIDE.md), [Operations manual](docs/OPERATIONS_MANUAL.md), [Admin guide](docs/ADMIN_GUIDE.md), [Model reference](docs/MODEL_REFERENCE.md), [API documentation](docs/API_DOCUMENTATION.md), [UAT plan](docs/UAT_PLAN.md).
 
 - **[Milestone 3 Guide](docs/MILESTONE3_GUIDE.md)** — API services, revenue analysis, MLflow registry, workflows, BI dashboards, evaluation method and viva notes.
 
@@ -127,7 +155,7 @@ Measured on one shared CPU core with SQLite and 17,800 synthetic orders. Load sw
 - **[End-to-End Mentor Implementation Guide](docs/MENTOR_IMPLEMENTATION_GUIDE.md)** — code walkthrough for vendor management, live analytics, Olist historical analytics, API examples, test coverage, and a timed demo script.
 - [Project Documentation & Mentor Guide](docs/PROJECT_GUIDE.md) — Steps 1–20 audit, repository/file guide, database design, implementation gaps, and viva preparation.
 - [Olist Dataset Methodology](docs/OLIST_DATASET.md) — dataset provenance, licensing, joins, metric definitions, and reproducibility.
-- [Deployment Guide](docs/DEPLOYMENT.md) — local setup, Render environment configuration, smoke tests, and rollback.
+- [Deployment Guide](docs/DEPLOYMENT_GUIDE.md) — local, one-server Docker Compose and Render deployment, environment variables, smoke test, backups and rollback.
 
 ## Folder structure
 

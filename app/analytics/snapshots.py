@@ -33,7 +33,7 @@ from app.models import AnalyticsSnapshot
 
 # Background refresh is switched off in tests (single in-memory connection).
 SWR_ENABLED = os.getenv('SHOPSENSE_BACKGROUND_REFRESH', '1') == '1'
-MIN_REFRESH_SECONDS = int(os.getenv('SHOPSENSE_MIN_REFRESH_SECONDS', '30'))
+MIN_REFRESH_SECONDS = int(os.getenv('SHOPSENSE_MIN_REFRESH_SECONDS', '60'))
 MAX_AGE_SECONDS = int(os.getenv('SHOPSENSE_MAX_AGE_SECONDS', '21600'))  # 6 h: then recompute in the request
 
 _MEMO: dict[tuple[str, str], tuple[str, float, object]] = {}
@@ -115,7 +115,16 @@ def serve(db: Session, name: str, scope: str, compute, max_age: int | None = Non
     if hit and hit[0] == version:
         return {'data': hit[2], 'meta': _meta(version, hit, fresh=True)}
     if hit and SWR_ENABLED and time.time() - hit[1] < max_age:
-        _refresh_in_background(db, name, scope, compute)
+        if memo and time.time() - hit[1] >= MIN_REFRESH_SECONDS:
+            stored = _load(db, name, scope)  # another API worker may have refreshed it already
+            if stored and stored[1] > hit[1]:
+                hit = stored
+                with _LOCK:
+                    _MEMO[key] = hit
+                if hit[0] == version:
+                    return {'data': hit[2], 'meta': _meta(version, hit, fresh=True)}
+        if time.time() - hit[1] >= MIN_REFRESH_SECONDS:
+            _refresh_in_background(db, name, scope, compute)
         return {'data': hit[2], 'meta': _meta(version, hit, fresh=False)}
     stored_version, payload = compute_and_store(db, name, scope, compute)
     return {'data': payload, 'meta': _meta(version, (stored_version, time.time(), payload), fresh=True)}

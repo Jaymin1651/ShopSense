@@ -47,6 +47,10 @@ def current_user(credentials: HTTPAuthorizationCredentials | None = Depends(bear
         raise HTTPException(401, 'Invalid or expired token') from None
     if not user:
         raise HTTPException(401, 'Account no longer exists')
+    # Hand the connection back now. The endpoint itself may wait for a free worker thread, and a request
+    # waiting there must not hold a pooled connection (found in the Milestone 4 500-user load test).
+    db.expunge(user)
+    db.rollback()
     return user
 
 
@@ -55,4 +59,5 @@ def require_roles(*roles):
         if user.role not in roles:
             raise HTTPException(403, 'Insufficient permissions')
         return user
+    guard.roles = roles  # read by scripts/build_api_docs.py
     return guard

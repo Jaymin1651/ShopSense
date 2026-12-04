@@ -95,6 +95,7 @@ class DemandForecaster:
     """Pooled Random Forest over level-scaled weekly series."""
     n_estimators: int = 300
     random_state: int = 42
+    n_jobs: int = -1  # the API trains with 1 so background training cannot starve requests
     model: RandomForestRegressor | None = None
     floors: dict[str, float] = field(default_factory=dict)
     residual_q: tuple[float, float] = (-0.5, 0.5)
@@ -115,7 +116,7 @@ class DemandForecaster:
             raise ValueError('Not enough weekly history to train a forecaster')
         X, y = rows[FEATURES].fillna(0.0), rows['target']
         self.model = RandomForestRegressor(n_estimators=self.n_estimators, min_samples_leaf=5, max_features=0.6,
-                                           random_state=self.random_state, n_jobs=-1)
+                                           random_state=self.random_state, n_jobs=self.n_jobs)
         self.model.fit(X, y)
         resid = y - self.model.predict(X)
         self.model.set_params(n_jobs=1)  # serving predicts a few rows at a time; threads only add overhead

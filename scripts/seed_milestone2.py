@@ -30,17 +30,19 @@ from app.security import hash_password
 DATA = Path(__file__).resolve().parents[1] / 'data'
 
 
-def _read(name: str) -> pd.DataFrame:
-    path = DATA / f'{name}.csv'
+def _read(name: str, folder: Path | None = None) -> pd.DataFrame:
+    path = (folder or DATA) / f'{name}.csv'
     if not path.exists():
         raise SystemExit(f'Missing {path}. Run: python -m scripts.generate_milestone2_data')
     return pd.read_csv(path)
 
 
-def main():
+def main(data_dir: str | None = None):
+    """``data_dir``: folder of CSVs (default data/; Milestone 4 scale test uses data/large)."""
+    folder = Path(data_dir) if data_dir else None
     if settings.environment == 'production':
         raise SystemExit('Demo data loading is forbidden in production')
-    tables = {n: _read(n) for n in ('warehouses', 'categories', 'vendors', 'products', 'inventory', 'customers',
+    tables = {n: _read(n, folder) for n in ('warehouses', 'categories', 'vendors', 'products', 'inventory', 'customers',
                                      'transactions', 'interactions')}
     tx = tables['transactions']
     tx['ts'] = pd.to_datetime(tx['timestamp'])
@@ -143,4 +145,7 @@ def main():
 
 
 if __name__ == '__main__':
-    main()
+    import argparse
+    parser = argparse.ArgumentParser(description='Load synthetic demo data into the database (development only)')
+    parser.add_argument('--data', default=None, help='folder of CSV files (default: data/)')
+    main(parser.parse_args().data)

@@ -1,0 +1,41 @@
+# Render Blueprint: PostgreSQL + API + dashboard. In Render: New > Blueprint > pick this repository.
+# You are asked for ADMIN_EMAIL and ADMIN_PASSWORD; JWT_SECRET is generated. See docs/DEPLOYMENT_GUIDE.md.
+databases:
+  - name: shopsense-db
+    databaseName: shopsense
+    user: shopsense
+    plan: free
+services:
+  - type: web
+    name: shopsense-api
+    runtime: docker
+    dockerfilePath: ./Dockerfile.api
+    plan: free
+    healthCheckPath: /ready
+    envVars:
+      - key: DATABASE_URL
+        fromDatabase: {name: shopsense-db, property: connectionString}
+      - key: ENVIRONMENT
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      # One process runs the API and the workflow scheduler (no paid background worker needed).
+      - key: SCHEDULER_IN_API
+        value: 'true'
+      - key: MLFLOW_TRACKING_URI
+        value: sqlite:////tmp/mlflow/mlflow.db
+      - key: MLFLOW_ARTIFACT_ROOT
+        value: file:///tmp/mlflow/mlruns
+  - type: web
+    name: shopsense-dashboard
+    runtime: docker
+    dockerfilePath: ./Dockerfile.dashboard
+    plan: free
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: API_HOSTPORT
+        fromService: {type: web, name: shopsense-api, property: hostport}

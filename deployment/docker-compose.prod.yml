@@ -1,0 +1,68 @@
+# Production stack on one server (VM or bare metal): PostgreSQL, API (2 workers), scheduler,
+# MLflow UI and dashboard, all restarting automatically. Run from the repository root:
+#   cp deployment/.env.production.example deployment/.env   # then fill in every value
+#   docker compose -f deployment/docker-compose.prod.yml --env-file deployment/.env up -d --build
+# Put a TLS reverse proxy (Caddy, nginx, a cloud load balancer) in front of ports 8000 and 8501.
+name: shopsense
+x-api-env: &api-env
+  DATABASE_URL: postgresql+psycopg://shopsense:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}@db:5432/shopsense
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET (32+ characters)}
+  ENVIRONMENT: production
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  MLFLOW_TRACKING_URI: sqlite:////mlflow/mlflow.db
+  MLFLOW_ARTIFACT_ROOT: file:///mlflow/mlruns
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: shopsense
+      POSTGRES_USER: shopsense
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U shopsense -d shopsense']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: {context: .., dockerfile: Dockerfile.api}
+    restart: unless-stopped
+    environment:
+      <<: *api-env
+      WEB_CONCURRENCY: ${WEB_CONCURRENCY:-2}
+      CORS_ORIGINS: ${PUBLIC_DASHBOARD_URL:-http://localhost:8501}
+      DASHBOARD_URL: http://dashboard:8501
+      ADMIN_EMAIL: ${ADMIN_EMAIL:?set ADMIN_EMAIL}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
+    volumes: [mlflow:/mlflow, logs:/code/logs]
+    ports: ['127.0.0.1:8000:8000']
+    depends_on: {db: {condition: service_healthy}}
+  scheduler:
+    build: {context: .., dockerfile: Dockerfile.api}
+    restart: unless-stopped
+    command: ['python', '-m', 'app.scheduler']
+    environment: *api-env
+    volumes: [mlflow:/mlflow, logs:/code/logs]
+    healthcheck: {disable: true}
+    depends_on: {api: {condition: service_healthy}}
+  mlflow:
+    build: {context: .., dockerfile: Dockerfile.api}
+    restart: unless-stopped
+    command: ['mlflow', 'ui', '--backend-store-uri', 'sqlite:////mlflow/mlflow.db', '--default-artifact-root',
+              'file:///mlflow/mlruns', '--host', '0.0.0.0', '--port', '5000']
+    volumes: [mlflow:/mlflow]
+    ports: ['127.0.0.1:5000:5000']
+    healthcheck: {disable: true}
+  dashboard:
+    build: {context: .., dockerfile: Dockerfile.dashboard}
+    restart: unless-stopped
+    environment:
+      API_URL: http://api:8000
+    ports: ['127.0.0.1:8501:8501']
+    depends_on: {api: {condition: service_healthy}}
+volumes:
+  pgdata:
+  mlflow:
+  logs:

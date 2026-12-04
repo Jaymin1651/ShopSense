@@ -63,15 +63,20 @@ Delivered against the Milestone 3 implementation plan:
 
 **Still open from the earlier plan:** daily (instead of weekly) per-product forecasts with holiday features; an ETL pipeline from real source systems.
 
-## Milestone 4: Weeks 7–8 — productization and deployment
+## Milestone 4: Weeks 7–8 — optimization, testing & finalization (done)
 
-- Advanced BI (vendor comparisons, seasonal plots, funnel/conversion, retained cohorts, CLV definitions).
-- Periodic ETL jobs and quality thresholds, drift checks, scheduled CSV/PDF reporting.
-- Privacy/legal consent and deletion flows for behavior tracking.
-- Production concerns: error tracking, rate limiting, backups and recovery, migrations, HTTPS and least privilege.
-- CI/CD with staging deploy, automated smoke checks, secret scanning and tagged releases.
+Delivered against the Milestone 4 plan:
 
-**Exit:** repeatable deploy with rollback and privacy/security review. No real-money processing until a payment-provider integration is audited.
+- Production configuration (version 1.0.0), logging framework, system status with live checks, model monitoring (MAE and accuracy on recent weeks, relative health rules) and a seventh workflow, `monitor_models`.
+- Executive KPI API and executive dashboard with highlights, risks and a one-page executive PDF.
+- 100,000+ transaction scale test (106,844 transactions), integration, regression, documentation and Locust load tests.
+- User acceptance testing in the app (tasks, questionnaire, live scoring) with a plan and import script.
+- Hardened Docker images, production Docker Compose, Render blueprint, smoke test and backups.
+- API reference generated from the code, architecture, deployment guide, operations manual, model reference, admin guide; all validated by `scripts/validate_docs.py`.
+
+**Evaluation** (`reports/MILESTONE4_EVALUATION.md`): 106,844 transactions with every pipeline within its limit and all totals correct (met); API p95 180 ms at 100 users and 265 ms at 250 users, 0 errors; 500 users p95 2.6 s with 0 errors on one 2-core machine (**latency not met**, CPU-bound); UAT collecting real responses (pending); documentation 16 of 16 checks (met).
+
+**Still open:** privacy consent and deletion flows for behaviour tracking, rate limiting, error tracking (e.g. Sentry), tagged releases; a payment-provider integration before any real money is processed.
 
 ## Solo development approach
 

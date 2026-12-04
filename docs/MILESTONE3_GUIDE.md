@@ -10,7 +10,7 @@ Milestone 3 (weeks 5–6) turns the Milestone 2 analytics into a platform: analy
 | Module 2: advanced revenue analysis, vendor benchmarking and ranking | `app/analytics/revenue_analysis.py` |
 | Module 3: MLflow model registry (`track_inventory.py`) | `app/mlflow_tracking/tracking.py`, `models.py`; serving in `app/forecasting/service.py` |
 | Module 4: automated workflow pipeline (`scheduler.py`, APScheduler) | `app/scheduler/jobs.py`, `runner.py`, `__main__.py` |
-| Module 5: BI dashboards (`admin_dashboard.py`, `vendor_dashboard.py`, `customer_dashboard.py`) | `dashboard/pages/6_Admin_Dashboard.py`, `7_Vendor_Dashboard.py`, `8_Customer_Dashboard.py`, plus `9_Models_and_Workflows.py`, `10_Milestone_3_Results.py` |
+| Module 5: BI dashboards (`admin_dashboard.py`, `vendor_dashboard.py`, `customer_dashboard.py`) | `dashboard/pages/6_Admin_Dashboard.py`, `7_Vendor_Dashboard.py`, `8_Customer_Dashboard.py`, plus `9_Models_and_Workflows.py`, `10_Advanced_Analytics_Results.py` |
 | `reports/pdf_reports.py`, `reports/excel_reports.py` | `app/reports/pdf_reports.py`, `excel_reports.py` (inside `app/` so the API can import them) |
 | `customer_intelligence/` | `app/customer_intelligence/churn.py` |
 | `recommendations/` | `app/recommendations/segment_recommendations.py` (segment-level); individual picks stay in `app/recommendation/` from Milestone 2 |
@@ -39,7 +39,7 @@ The *data version* is one small query: counts and highest ids of orders, cancell
 
 ### 3.2 Keeping the API fast
 
-Background refreshes run on **one** worker thread (`app/analytics/refresher.py`), each key at most every 30 seconds (models every 2 minutes). Without this, every new order triggered several retrains at once and p95 latency rose to 6.7 seconds in the first trial. Other measures:
+Background refreshes run on **one** worker thread (`app/analytics/refresher.py`), each key at most every 60 seconds since Milestone 4 (30 seconds in Milestone 3; models every 15 minutes since Milestone 4). Without this, every new order triggered several retrains at once and p95 latency rose to 6.7 seconds in the first trial. Other measures:
 * per-product forecasts are computed for all products in one batch (one model call per week ahead);
 * Random Forest prediction uses one thread, since threads only add overhead for a few rows;
 * responses carry a `Server-Timing` header so time inside the API can be told apart from queueing.
@@ -122,7 +122,7 @@ Run with the API up: `python -m scripts.evaluate_milestone3` (or in stages: `--s
 **Conditions:** a single CPU core shared by the API, the load generator and nothing else; SQLite; 17,800 synthetic orders. On a server with more cores, or with PostgreSQL and several workers, response times should be the same or better.
 
 **Honest limits:**
-* Snapshot panels can lag behind new orders by up to about 30 s plus compute time. They say so with "N orders behind". Only the live KPIs are exact at every moment.
+* Snapshot panels can lag behind new orders by up to about 60 s plus compute time. They say so with "N orders behind". Only the live KPIs are exact at every moment.
 * The Milestone 2 silhouette target (0.85) is still not met (0.34).
 * Load was simulated, not real traffic.
 

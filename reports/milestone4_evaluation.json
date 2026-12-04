@@ -1,0 +1,845 @@
+{
+  "scale": {
+    "transactions": 106844,
+    "orders": 53708,
+    "customers": 4166,
+    "products": 58,
+    "stages": [
+      {
+        "stage": "Load all transactions from the database",
+        "seconds": 0.763,
+        "limit_s": 15,
+        "within_limit": true,
+        "rows": 106844,
+        "peak_memory_mb": 350.1
+      },
+      {
+        "stage": "Live KPIs (SQL, one request)",
+        "seconds": 0.051,
+        "limit_s": 0.3,
+        "within_limit": true,
+        "rows": 129957,
+        "peak_memory_mb": 350.4
+      },
+      {
+        "stage": "Executive KPIs",
+        "seconds": 14.24,
+        "limit_s": 30,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 595.4
+      },
+      {
+        "stage": "Revenue analysis",
+        "seconds": 0.838,
+        "limit_s": 30,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 595.4
+      },
+      {
+        "stage": "Customer cohorts",
+        "seconds": 0.837,
+        "limit_s": 30,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 595.4
+      },
+      {
+        "stage": "Vendor benchmarking",
+        "seconds": 0.715,
+        "limit_s": 30,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 595.4
+      },
+      {
+        "stage": "Customer segmentation (K-Means)",
+        "seconds": 1.267,
+        "limit_s": 60,
+        "within_limit": true,
+        "rows": 4166,
+        "peak_memory_mb": 645.1
+      },
+      {
+        "stage": "Churn model: train and score",
+        "seconds": 3.076,
+        "limit_s": 120,
+        "within_limit": true,
+        "rows": 4166,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Recommender: fit",
+        "seconds": 0.171,
+        "limit_s": 120,
+        "within_limit": true,
+        "rows": 60843,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Demand forecaster: train",
+        "seconds": 1.329,
+        "limit_s": 300,
+        "within_limit": true,
+        "rows": 5974,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Demand forecast: all products, 12 weeks",
+        "seconds": 2.904,
+        "limit_s": 120,
+        "within_limit": true,
+        "rows": 58,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Inventory: status, alerts, reorder plan",
+        "seconds": 4.448,
+        "limit_s": 60,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Model health monitoring",
+        "seconds": 0.401,
+        "limit_s": 120,
+        "within_limit": true,
+        "rows": null,
+        "peak_memory_mb": 680.8
+      },
+      {
+        "stage": "Workflow refresh_snapshots (every scope)",
+        "seconds": 35.5,
+        "limit_s": 600,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 742.1
+      },
+      {
+        "stage": "Workflow retrain_forecast (MLflow)",
+        "seconds": 8.96,
+        "limit_s": 900,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 742.1
+      },
+      {
+        "stage": "Workflow retrain_churn (MLflow)",
+        "seconds": 4.49,
+        "limit_s": 600,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 742.1
+      },
+      {
+        "stage": "Workflow evaluate_models",
+        "seconds": 34.27,
+        "limit_s": 900,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 810.6
+      },
+      {
+        "stage": "Workflow scheduled_reports",
+        "seconds": 9.01,
+        "limit_s": 120,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 847.8
+      },
+      {
+        "stage": "Workflow data_quality",
+        "seconds": 0.11,
+        "limit_s": 60,
+        "within_limit": true,
+        "status": "success",
+        "peak_memory_mb": 847.8
+      }
+    ],
+    "correctness": [
+      {
+        "check": "Transactions loaded = transactions in the database",
+        "expected": 106844,
+        "actual": 106844,
+        "passed": true
+      },
+      {
+        "check": "Live KPI revenue = SQL sum",
+        "expected": 16363487.39,
+        "actual": 16363487.39,
+        "passed": true
+      },
+      {
+        "check": "Pandas revenue = SQL sum",
+        "expected": 16363487.39,
+        "actual": 16363487.39,
+        "passed": true
+      },
+      {
+        "check": "Live KPI orders = SQL count",
+        "expected": 53708,
+        "actual": 53708,
+        "passed": true
+      },
+      {
+        "check": "Every customer segmented",
+        "expected": 4166,
+        "actual": 4166,
+        "passed": true
+      },
+      {
+        "check": "Transactions = source file rows",
+        "expected": 106844,
+        "actual": 106844,
+        "passed": true
+      },
+      {
+        "check": "Revenue = source file total",
+        "expected": 16363487.39,
+        "actual": 16363487.39,
+        "passed": true
+      }
+    ],
+    "model_health": {
+      "InventoryForecast": "Healthy"
+    },
+    "forecast_mae": 16.544,
+    "peak_memory_mb": 847.8,
+    "memory_limit_mb": 2048,
+    "all_within_limits": true,
+    "all_correct": true,
+    "cpu_cores": 2,
+    "database": "sqlite"
+  },
+  "generated_at": "2026-12-04 11:06 UTC",
+  "load": {
+    "api": "http://localhost:8000",
+    "levels": [
+      {
+        "users": 100,
+        "spawn_rate": 25,
+        "duration": "2m",
+        "requests": 1905,
+        "throughput_rps": 16.3,
+        "failures": 0,
+        "error_rate_pct": 0.0,
+        "analytics_get_requests": 1762,
+        "analytics_p95_ms": 330.0,
+        "analytics_p95_weighted_ms": 179.6,
+        "analytics_p50_ms": 27.6,
+        "analytics_p95_exact_ms": 179.6,
+        "analytics_p99_ms": 392.8,
+        "login_p95_ms": 4849.0,
+        "all_p95_ms": 360.0,
+        "all_p50_ms": 28.0,
+        "all_p99_ms": 3900.0,
+        "server_cpu_avg_pct": 90.4,
+        "server_cpu_peak_pct": 191.5,
+        "server_memory_peak_mb": 1526.4,
+        "endpoints": [
+          {
+            "name": "POST /api/auth/login",
+            "requests": 70,
+            "failures": 0,
+            "p50_ms": 3400.0,
+            "p95_ms": 5200.0,
+            "p99_ms": 5400.0
+          },
+          {
+            "name": "/api/system-status",
+            "requests": 43,
+            "failures": 0,
+            "p50_ms": 93.0,
+            "p95_ms": 330.0,
+            "p99_ms": 740.0
+          },
+          {
+            "name": "/api/live/kpis",
+            "requests": 288,
+            "failures": 0,
+            "p50_ms": 39.0,
+            "p95_ms": 280.0,
+            "p99_ms": 570.0
+          },
+          {
+            "name": "/api/customer-intelligence/overview",
+            "requests": 25,
+            "failures": 0,
+            "p50_ms": 16.0,
+            "p95_ms": 270.0,
+            "p99_ms": 328.0
+          },
+          {
+            "name": "/api/recommendations/me",
+            "requests": 334,
+            "failures": 0,
+            "p50_ms": 42.0,
+            "p95_ms": 270.0,
+            "p99_ms": 480.0
+          },
+          {
+            "name": "/api/orders",
+            "requests": 119,
+            "failures": 0,
+            "p50_ms": 10.0,
+            "p95_ms": 200.0,
+            "p99_ms": 400.0
+          },
+          {
+            "name": "/api/inventory/replenishment",
+            "requests": 101,
+            "failures": 0,
+            "p50_ms": 34.0,
+            "p95_ms": 190.0,
+            "p99_ms": 390.0
+          },
+          {
+            "name": "/api/inventory/status",
+            "requests": 109,
+            "failures": 0,
+            "p50_ms": 31.0,
+            "p95_ms": 190.0,
+            "p99_ms": 360.0
+          },
+          {
+            "name": "/api/inventory/alerts",
+            "requests": 20,
+            "failures": 0,
+            "p50_ms": 36.0,
+            "p95_ms": 149.0,
+            "p99_ms": 149.0
+          },
+          {
+            "name": "/api/products",
+            "requests": 204,
+            "failures": 0,
+            "p50_ms": 11.0,
+            "p95_ms": 130.0,
+            "p99_ms": 300.0
+          },
+          {
+            "name": "/api/executive",
+            "requests": 224,
+            "failures": 0,
+            "p50_ms": 12.0,
+            "p95_ms": 110.0,
+            "p99_ms": 360.0
+          },
+          {
+            "name": "POST /api/orders",
+            "requests": 73,
+            "failures": 0,
+            "p50_ms": 14.0,
+            "p95_ms": 110.0,
+            "p99_ms": 330.0
+          },
+          {
+            "name": "/api/revenue/benchmark",
+            "requests": 103,
+            "failures": 0,
+            "p50_ms": 11.0,
+            "p95_ms": 95.0,
+            "p99_ms": 370.0
+          },
+          {
+            "name": "/api/forecast/{product_id}",
+            "requests": 92,
+            "failures": 0,
+            "p50_ms": 21.0,
+            "p95_ms": 77.0,
+            "p99_ms": 347.0
+          },
+          {
+            "name": "/api/products/mine",
+            "requests": 31,
+            "failures": 0,
+            "p50_ms": 18.0,
+            "p95_ms": 48.0,
+            "p99_ms": 64.0
+          },
+          {
+            "name": "/api/revenue/overview",
+            "requests": 48,
+            "failures": 0,
+            "p50_ms": 14.0,
+            "p95_ms": 44.0,
+            "p99_ms": 259.0
+          },
+          {
+            "name": "/api/monitoring/models",
+            "requests": 21,
+            "failures": 0,
+            "p50_ms": 10.0,
+            "p95_ms": 19.0,
+            "p99_ms": 35.0
+          }
+        ]
+      },
+      {
+        "users": 250,
+        "spawn_rate": 25,
+        "duration": "2m",
+        "requests": 4395,
+        "throughput_rps": 39.6,
+        "failures": 0,
+        "error_rate_pct": 0.0,
+        "analytics_get_requests": 4114,
+        "analytics_p95_ms": 790.0,
+        "analytics_p95_weighted_ms": 264.5,
+        "analytics_p50_ms": 32.9,
+        "analytics_p95_exact_ms": 264.5,
+        "analytics_p99_ms": 605.1,
+        "login_p95_ms": 8836.4,
+        "all_p95_ms": 460.0,
+        "all_p50_ms": 33.0,
+        "all_p99_ms": 6800.0,
+        "server_cpu_avg_pct": 130.6,
+        "server_cpu_peak_pct": 190.0,
+        "server_memory_peak_mb": 1768.6,
+        "endpoints": [
+          {
+            "name": "POST /api/auth/login",
+            "requests": 126,
+            "failures": 0,
+            "p50_ms": 6100.0,
+            "p95_ms": 9200.0,
+            "p99_ms": 10000.0
+          },
+          {
+            "name": "/api/system-status",
+            "requests": 95,
+            "failures": 0,
+            "p50_ms": 100.0,
+            "p95_ms": 790.0,
+            "p99_ms": 850.0
+          },
+          {
+            "name": "/api/recommendations/me",
+            "requests": 779,
+            "failures": 0,
+            "p50_ms": 57.0,
+            "p95_ms": 350.0,
+            "p99_ms": 700.0
+          },
+          {
+            "name": "/api/inventory/alerts",
+            "requests": 48,
+            "failures": 0,
+            "p50_ms": 37.0,
+            "p95_ms": 340.0,
+            "p99_ms": 618.0
+          },
+          {
+            "name": "/api/live/kpis",
+            "requests": 619,
+            "failures": 0,
+            "p50_ms": 57.0,
+            "p95_ms": 340.0,
+            "p99_ms": 760.0
+          },
+          {
+            "name": "/api/forecast/{product_id}",
+            "requests": 231,
+            "failures": 0,
+            "p50_ms": 30.0,
+            "p95_ms": 310.0,
+            "p99_ms": 660.0
+          },
+          {
+            "name": "/api/inventory/replenishment",
+            "requests": 240,
+            "failures": 0,
+            "p50_ms": 42.0,
+            "p95_ms": 260.0,
+            "p99_ms": 520.0
+          },
+          {
+            "name": "/api/inventory/status",
+            "requests": 233,
+            "failures": 0,
+            "p50_ms": 38.0,
+            "p95_ms": 230.0,
+            "p99_ms": 660.0
+          },
+          {
+            "name": "/api/revenue/overview",
+            "requests": 114,
+            "failures": 0,
+            "p50_ms": 21.0,
+            "p95_ms": 220.0,
+            "p99_ms": 450.0
+          },
+          {
+            "name": "POST /api/orders",
+            "requests": 155,
+            "failures": 0,
+            "p50_ms": 17.0,
+            "p95_ms": 220.0,
+            "p99_ms": 810.0
+          },
+          {
+            "name": "/api/orders",
+            "requests": 300,
+            "failures": 0,
+            "p50_ms": 13.0,
+            "p95_ms": 200.0,
+            "p99_ms": 490.0
+          },
+          {
+            "name": "/api/executive",
+            "requests": 552,
+            "failures": 0,
+            "p50_ms": 16.0,
+            "p95_ms": 190.0,
+            "p99_ms": 580.0
+          },
+          {
+            "name": "/api/revenue/benchmark",
+            "requests": 262,
+            "failures": 0,
+            "p50_ms": 15.0,
+            "p95_ms": 170.0,
+            "p99_ms": 510.0
+          },
+          {
+            "name": "/api/customer-intelligence/overview",
+            "requests": 58,
+            "failures": 0,
+            "p50_ms": 14.0,
+            "p95_ms": 140.0,
+            "p99_ms": 440.0
+          },
+          {
+            "name": "/api/products",
+            "requests": 484,
+            "failures": 0,
+            "p50_ms": 13.0,
+            "p95_ms": 130.0,
+            "p99_ms": 510.0
+          },
+          {
+            "name": "/api/products/mine",
+            "requests": 53,
+            "failures": 0,
+            "p50_ms": 16.0,
+            "p95_ms": 100.0,
+            "p99_ms": 208.0
+          },
+          {
+            "name": "/api/monitoring/models",
+            "requests": 46,
+            "failures": 0,
+            "p50_ms": 18.0,
+            "p95_ms": 81.0,
+            "p99_ms": 270.0
+          }
+        ]
+      },
+      {
+        "users": 500,
+        "spawn_rate": 25,
+        "duration": "2m",
+        "requests": 7049,
+        "throughput_rps": 69.8,
+        "failures": 0,
+        "error_rate_pct": 0.0,
+        "analytics_get_requests": 6579,
+        "analytics_p95_ms": 4100.0,
+        "analytics_p95_weighted_ms": 2634.5,
+        "analytics_p50_ms": 210.4,
+        "analytics_p95_exact_ms": 2634.5,
+        "analytics_p99_ms": 4098.9,
+        "login_p95_ms": 31077.3,
+        "all_p95_ms": 3900.0,
+        "all_p50_ms": 260.0,
+        "all_p99_ms": 24000.0,
+        "server_cpu_avg_pct": 181.2,
+        "server_cpu_peak_pct": 190.0,
+        "server_memory_peak_mb": 1881.0,
+        "endpoints": [
+          {
+            "name": "POST /api/auth/login",
+            "requests": 254,
+            "failures": 0,
+            "p50_ms": 17000.0,
+            "p95_ms": 32000.0,
+            "p99_ms": 35000.0
+          },
+          {
+            "name": "/api/system-status",
+            "requests": 193,
+            "failures": 0,
+            "p50_ms": 780.0,
+            "p95_ms": 4100.0,
+            "p99_ms": 5800.0
+          },
+          {
+            "name": "/api/inventory/alerts",
+            "requests": 84,
+            "failures": 0,
+            "p50_ms": 310.0,
+            "p95_ms": 3300.0,
+            "p99_ms": 4665.0
+          },
+          {
+            "name": "/api/recommendations/me",
+            "requests": 1205,
+            "failures": 0,
+            "p50_ms": 350.0,
+            "p95_ms": 3300.0,
+            "p99_ms": 4700.0
+          },
+          {
+            "name": "POST /api/orders",
+            "requests": 216,
+            "failures": 0,
+            "p50_ms": 170.0,
+            "p95_ms": 3000.0,
+            "p99_ms": 5100.0
+          },
+          {
+            "name": "/api/inventory/replenishment",
+            "requests": 354,
+            "failures": 0,
+            "p50_ms": 330.0,
+            "p95_ms": 2800.0,
+            "p99_ms": 4500.0
+          },
+          {
+            "name": "/api/orders",
+            "requests": 478,
+            "failures": 0,
+            "p50_ms": 160.0,
+            "p95_ms": 2800.0,
+            "p99_ms": 4300.0
+          },
+          {
+            "name": "/api/forecast/{product_id}",
+            "requests": 357,
+            "failures": 0,
+            "p50_ms": 220.0,
+            "p95_ms": 2700.0,
+            "p99_ms": 3900.0
+          },
+          {
+            "name": "/api/inventory/status",
+            "requests": 377,
+            "failures": 0,
+            "p50_ms": 290.0,
+            "p95_ms": 2700.0,
+            "p99_ms": 3800.0
+          },
+          {
+            "name": "/api/revenue/benchmark",
+            "requests": 429,
+            "failures": 0,
+            "p50_ms": 160.0,
+            "p95_ms": 2700.0,
+            "p99_ms": 4100.0
+          },
+          {
+            "name": "/api/live/kpis",
+            "requests": 1028,
+            "failures": 0,
+            "p50_ms": 310.0,
+            "p95_ms": 2600.0,
+            "p99_ms": 4000.0
+          },
+          {
+            "name": "/api/revenue/overview",
+            "requests": 157,
+            "failures": 0,
+            "p50_ms": 120.0,
+            "p95_ms": 2500.0,
+            "p99_ms": 4200.0
+          },
+          {
+            "name": "/api/customer-intelligence/overview",
+            "requests": 76,
+            "failures": 0,
+            "p50_ms": 150.0,
+            "p95_ms": 2400.0,
+            "p99_ms": 3500.0
+          },
+          {
+            "name": "/api/executive",
+            "requests": 833,
+            "failures": 0,
+            "p50_ms": 170.0,
+            "p95_ms": 2400.0,
+            "p99_ms": 3700.0
+          },
+          {
+            "name": "/api/products/mine",
+            "requests": 103,
+            "failures": 0,
+            "p50_ms": 46.0,
+            "p95_ms": 2100.0,
+            "p99_ms": 2900.0
+          },
+          {
+            "name": "/api/products",
+            "requests": 825,
+            "failures": 0,
+            "p50_ms": 110.0,
+            "p95_ms": 2000.0,
+            "p99_ms": 2900.0
+          },
+          {
+            "name": "/api/monitoring/models",
+            "requests": 80,
+            "failures": 0,
+            "p50_ms": 150.0,
+            "p95_ms": 1700.0,
+            "p99_ms": 3560.0
+          }
+        ]
+      }
+    ],
+    "workers": "2",
+    "cpu_cores": 2
+  },
+  "uat": {
+    "responses": 0,
+    "status": "Collecting responses",
+    "valid": false,
+    "target_pct": 85.0,
+    "by_role": {},
+    "questions": [],
+    "comments": []
+  },
+  "documentation": {
+    "passed": true,
+    "passed_checks": 16,
+    "total_checks": 16,
+    "checks": [
+      {
+        "check": "README.md is complete",
+        "passed": true,
+        "detail": "2927 words"
+      },
+      {
+        "check": "docs/API_DOCUMENTATION.md is complete",
+        "passed": true,
+        "detail": "3165 words"
+      },
+      {
+        "check": "docs/ARCHITECTURE.md is complete",
+        "passed": true,
+        "detail": "845 words"
+      },
+      {
+        "check": "docs/DEPLOYMENT_GUIDE.md is complete",
+        "passed": true,
+        "detail": "1350 words"
+      },
+      {
+        "check": "docs/OPERATIONS_MANUAL.md is complete",
+        "passed": true,
+        "detail": "1089 words"
+      },
+      {
+        "check": "docs/MODEL_REFERENCE.md is complete",
+        "passed": true,
+        "detail": "1184 words"
+      },
+      {
+        "check": "docs/ADMIN_GUIDE.md is complete",
+        "passed": true,
+        "detail": "894 words"
+      },
+      {
+        "check": "docs/UAT_PLAN.md is complete",
+        "passed": true,
+        "detail": "759 words"
+      },
+      {
+        "check": "API reference matches the code",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every API endpoint is documented",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every link in the documentation resolves",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every python -m command exists",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every environment variable is in the deployment guide",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every workflow is in the operations manual",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every model and metric is in the model reference",
+        "passed": true,
+        "detail": ""
+      },
+      {
+        "check": "Every dashboard page is in the admin guide",
+        "passed": true,
+        "detail": ""
+      }
+    ],
+    "failures": [],
+    "documents": [
+      "README.md",
+      "docs/API_DOCUMENTATION.md",
+      "docs/ARCHITECTURE.md",
+      "docs/DEPLOYMENT_GUIDE.md",
+      "docs/OPERATIONS_MANUAL.md",
+      "docs/MODEL_REFERENCE.md",
+      "docs/ADMIN_GUIDE.md",
+      "docs/UAT_PLAN.md"
+    ]
+  },
+  "scorecard": [
+    {
+      "criterion": "Analytics at 100,000+ transactions within operational limits",
+      "target": "100,000+ transactions",
+      "display": "106,844",
+      "met": true,
+      "metric": "Every pipeline within its limit, totals correct, API p95 <= 300 ms under load",
+      "context": "19 pipeline stages timed cold on 106,844 transactions (53,708 orders, 4,166 customers): all within their limits; peak memory 848 MB (limit 2048 MB). 7 of 7 correctness checks passed. Load test, highest level (500 users): 69.8 requests/s, analytics p95 2634 ms, errors 0.0%. Levels within 300 ms: 100 users, 250 users."
+    },
+    {
+      "criterion": "Load test at 500 concurrent users",
+      "target": "p95 <= 300 ms, errors < 1%",
+      "display": "2.6 s",
+      "met": false,
+      "metric": "Analytics p95, Locust, steady state after all users started",
+      "context": "Errors 0.0%. 7,049 requests at 69.8 requests/s; median 210.4 ms, p95 2634 ms, p99 4098.9 ms; API CPU 181.2% of 200% available, with Locust running on the same machine. Sign-in p95 31077.3 ms (480,000-round password hashing is slow on purpose)."
+    },
+    {
+      "criterion": "User acceptance satisfaction (admins and vendors)",
+      "target": ">= 85%",
+      "display": "pending",
+      "met": false,
+      "metric": "Share rating overall satisfaction 4 or 5 of 5",
+      "context": "Collecting responses: 0 responses (0 admins, 0 vendors). "
+    },
+    {
+      "criterion": "Documentation complete and validated",
+      "target": "All checks pass",
+      "display": "16/16",
+      "met": true,
+      "metric": "scripts/validate_docs.py",
+      "context": "8 documents. No problems found."
+    }
+  ]
+}

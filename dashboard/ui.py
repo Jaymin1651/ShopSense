@@ -8,7 +8,9 @@ import streamlit as st
 
 from session import resolve_user
 
-API_URL = os.getenv('API_URL', 'http://localhost:8000').rstrip('/')
+# API_URL (full URL) wins; API_HOSTPORT is what Render's blueprint provides (internal host:port).
+API_URL = (os.getenv('API_URL') or (f"http://{os.environ['API_HOSTPORT']}" if os.getenv('API_HOSTPORT')
+                                    else 'http://localhost:8000')).rstrip('/')
 
 INK = '#1C2433'
 MUTED = '#5A6478'
@@ -155,12 +157,21 @@ def require_user(*roles):
     return user
 
 
+RESULT_PAGES = [  # named after what each milestone delivered
+    ('pages/5_Inventory_Intelligence_Results.py', 'Inventory Intelligence & Customer Analytics'),
+    ('pages/10_Advanced_Analytics_Results.py', 'Advanced Analytics, APIs & Reporting'),
+    ('pages/14_Finalization_Results.py', 'Optimization, Testing & Finalization'),
+]
+
+
 def nav(user):
     """One sidebar menu for every page, labelled for people rather than file names."""
     role = user['role'] if user else None
     with st.sidebar:
         st.markdown('### ShopSense')
         st.page_link('dashboard.py', label='Shop' if role == 'customer' else 'Overview')
+        if role in ('admin', 'vendor'):
+            st.page_link('pages/11_Executive_Dashboard.py', label='Executive dashboard')
         if role == 'admin':
             st.page_link('pages/6_Admin_Dashboard.py', label='BI dashboard')
         elif role == 'vendor':
@@ -174,10 +185,13 @@ def nav(user):
             st.page_link('pages/4_Recommendations.py', label='Recommendations')
         if role == 'admin':
             st.page_link('pages/9_Models_and_Workflows.py', label='Models & workflows')
+            st.page_link('pages/12_System_Status.py', label='System status')
+        if role:
+            st.page_link('pages/13_Acceptance_Testing.py', label='Acceptance testing')
         if role in ('admin', 'vendor'):
-            st.caption('Results')
-            st.page_link('pages/5_Milestone_2_Scorecard.py', label='Milestone 2 results')
-            st.page_link('pages/10_Milestone_3_Results.py', label='Milestone 3 results')
+            st.caption('Results by milestone')
+            for page, label in RESULT_PAGES:
+                st.page_link(page, label=label)
         st.page_link('pages/1_Historical_Analytics.py', label='Historical data (Olist)')
 
 

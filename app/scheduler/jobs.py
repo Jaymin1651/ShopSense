@@ -12,6 +12,7 @@ data_quality           every hour                  integrity checks on orders, s
 retrain_forecast       daily 02:00                 train, log and register InventoryForecast
 retrain_churn          daily 02:30                 train, log and register ChurnRisk
 evaluate_models        daily 03:00                 log segmentation and recommender quality
+monitor_models         daily 03:30                 model health on recent weeks; retrain forecast if required
 scheduled_reports      daily 06:00                 write Excel and PDF business reports
 =====================  ==========================  ==========================================
 """
@@ -130,6 +131,22 @@ def evaluate_models(db: Session) -> dict:
     return out or {'skipped': 'not enough data'}
 
 
+def monitor_models(db: Session) -> dict:
+    """Measure model health on recent data; retrain the forecast at once if it needs it."""
+    from app.analytics import snapshots
+    from app.services import bi
+    from app.monitoring.logger import log
+    _, health = snapshots.compute_and_store(db, 'model_health', 'all', lambda s: bi.SNAPSHOTS['model_health'][0](s, None))
+    statuses = {m['model']: m['status'] for m in health['models']}
+    out = {'overall': health['overall'], **statuses}
+    forecast = next((m for m in health['models'] if m['model'] == 'InventoryForecast'), {})
+    out['forecast_mae'] = forecast.get('mae')
+    if statuses.get('InventoryForecast') == 'Retraining required':
+        log('model_retraining_triggered', model='InventoryForecast', mae=forecast.get('mae'))
+        out['retrained'] = retrain_forecast(db).get('decision')
+    return out
+
+
 def scheduled_reports(db: Session) -> dict:
     from app.reports.data import collect
     from app.reports.excel_reports import build_workbook
@@ -158,6 +175,8 @@ JOBS: dict[str, Job] = {j.name: j for j in [
         retrain_churn),
     Job('evaluate_models', 'Log segmentation and recommender quality (MLflow)', 'cron', {'hour': 3, 'minute': 0},
         evaluate_models),
+    Job('monitor_models', 'Check model health on recent data; retrain if required', 'cron', {'hour': 3, 'minute': 30},
+        monitor_models),
     Job('scheduled_reports', 'Write Excel and PDF business reports', 'cron', {'hour': 6, 'minute': 0},
         scheduled_reports),
 ]}

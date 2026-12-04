@@ -126,7 +126,19 @@ SNAPSHOTS = {
     'forecast_summary': (compute_forecast_summary, True),
     'inventory_overview': (compute_inventory_overview, True),
     'customer_overview': (compute_customer_overview, True),
+    'executive': (lambda db, vid: _executive(db, vid), True),
+    'model_health': (lambda db, vid: _model_health(db, vid), False),
 }
+
+
+def _executive(db, vid):
+    from app.services.executive import compute_executive
+    return compute_executive(db, vid)
+
+
+def _model_health(db, vid):
+    from app.services.executive import compute_model_health
+    return compute_model_health(db, vid)
 
 
 def scope_key(vendor_id: int | None) -> str:

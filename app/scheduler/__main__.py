@@ -27,6 +27,8 @@ def main():
     parser.add_argument('--every', type=int, default=20, help='interval in seconds for --accelerated')
     args = parser.parse_args()
     logging.basicConfig(level=logging.INFO, format='%(asctime)s %(levelname)s %(name)s: %(message)s')
+    from app.monitoring.logger import setup_logging
+    setup_logging()  # also write workflow runs to logs/shopsense.log
 
     if args.list:
         for name, job in JOBS.items():
