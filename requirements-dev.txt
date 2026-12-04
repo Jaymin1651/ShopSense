@@ -6,3 +6,7 @@ ruff>=0.9,<1
 pandas>=2.2,<3
 
 requests>=2.32,<3
+
+# Milestone 4 load test (scripts/evaluate_milestone4.py --stages load)
+locust>=2.30,<3
+psutil>=6,<8
