@@ -37,11 +37,21 @@ Then put a TLS reverse proxy in front (Caddy example: `shopsense.example.com { r
 
 1. Push the repository to GitHub.
 2. In Render: **New > Blueprint**, choose the repository. Render reads `render.yaml`.
-3. Enter `ADMIN_EMAIL` and `ADMIN_PASSWORD` when asked; `JWT_SECRET` is generated, `DATABASE_URL` is wired from the database.
-4. Deploy. The API container runs migrations, creates the admin, then starts. Health check: `/ready` (API) and `/_stcore/health` (dashboard).
-5. Open the dashboard URL and sign in with the admin you entered.
+3. Answer the prompts: `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters); `DEMO_DATA` (`true` only for a public demo, see below, otherwise `false`); and the dashboard's `API_URL`, the API's public address such as `https://shopsense-api.onrender.com`. `JWT_SECRET` is generated and `DATABASE_URL` is wired from the database.
+4. Deploy. The API container runs migrations, creates the admin, starts the demo-data load in the background if `DEMO_DATA=true`, then starts the API. Health checks: `/ready` (API) and `/_stcore/health` (dashboard).
+5. If Render gave the API a different address than the one you entered, change `API_URL` on the dashboard service (Environment) and save; the dashboard restarts.
+6. Open the dashboard address and sign in.
 
-Notes for the free plan: services sleep when idle (the first request after a pause is slow); free web services cannot run a pre-deploy command, which is why migrations run inside the container's start command. The scheduler runs inside the API (`SCHEDULER_IN_API=true`), so do not raise `WEB_CONCURRENCY` above 1 there, or each worker starts its own scheduler. The MLflow registry lives in the container's `/tmp`, so it is rebuilt after each deploy by the nightly jobs or **Models & workflows > Run now**; for a permanent registry use the Docker Compose deployment or a dedicated MLflow server. If the dashboard cannot reach the API through Render's internal address, set `API_URL` on the dashboard to the API's public `https://` URL. Automatic deploys after green CI: add the deploy hook URLs as `RENDER_API_DEPLOY_HOOK` and `RENDER_DASHBOARD_DEPLOY_HOOK` repository secrets (`.github/workflows/deploy-render.yml`).
+**Public demo with the demo logins.** With `DEMO_DATA=true`, `python -m scripts.demo_bootstrap` loads the same demo shop as on a laptop into the empty database (about 25 seconds on a fast core, several minutes on the free plan; sign-ins fail until it finishes). Logins: `demo.admin@example.com` / `DemoAdmin123!`, `vendor1@shopsense.example` to `vendor5@shopsense.example` / `DemoVendor123!`, `shopper1@shopsense.example` to `shopper1400@shopsense.example` / `DemoShopper123!`. It does nothing when the database already has orders, so redeploys keep the data. These passwords are public, so never use `DEMO_DATA=true` where real people store real data.
+
+Notes for the free plan (512 MB memory per service, measured on the demo data):
+
+- The blueprint runs the API with `SCHEDULER_IN_API=false` and `MLFLOW_ENABLED=0`. The API then trains its models in-process and peaks at about 330 MB. With the scheduler and MLflow on it reached 530-570 MB, above the free limit. System status therefore shows "MLflow registry: Not configured", and Workflows stays amber until jobs are run. Light jobs (`data_quality`, `monitor_models`, `refresh_snapshots`) can be run from **Models & workflows > Run now**; avoid running the retraining jobs on the free plan.
+- On a plan with 1 GB or more, set `SCHEDULER_IN_API=true`, `MLFLOW_ENABLED=1`, `MLFLOW_TRACKING_URI=sqlite:////tmp/mlflow/mlflow.db` and `MLFLOW_ARTIFACT_ROOT=file:///tmp/mlflow/mlruns` on the API. Keep `WEB_CONCURRENCY=1` while the scheduler runs inside the API, or each worker starts its own scheduler. The MLflow registry in `/tmp` is rebuilt after each deploy; for a permanent registry use the Docker Compose deployment.
+- Free services can send but not receive private-network traffic, so the dashboard must use the API's public `https://` address (`API_URL`).
+- Free web services sleep after 15 minutes without traffic; the next visit takes about a minute to wake them. Free PostgreSQL databases expire 30 days after creation (14 more days to upgrade before deletion). Free services cannot run a pre-deploy command, which is why migrations run in the container's start command.
+
+Automatic deploys after green CI: add the deploy hook URLs as `RENDER_API_DEPLOY_HOOK` and `RENDER_DASHBOARD_DEPLOY_HOOK` repository secrets (`.github/workflows/deploy-render.yml`).
 
 ## Environment variables
 

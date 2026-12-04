@@ -14,6 +14,7 @@ Logins printed at the end:
 """
 from __future__ import annotations
 
+import os
 from datetime import datetime, timedelta, timezone
 from decimal import Decimal
 from pathlib import Path
@@ -40,8 +41,8 @@ def _read(name: str, folder: Path | None = None) -> pd.DataFrame:
 def main(data_dir: str | None = None):
     """``data_dir``: folder of CSVs (default data/; Milestone 4 scale test uses data/large)."""
     folder = Path(data_dir) if data_dir else None
-    if settings.environment == 'production':
-        raise SystemExit('Demo data loading is forbidden in production')
+    if settings.environment == 'production' and os.getenv('DEMO_DATA', '').lower() != 'true':
+        raise SystemExit('Demo data loading is forbidden in production (set DEMO_DATA=true only for a public demo)')
     tables = {n: _read(n, folder) for n in ('warehouses', 'categories', 'vendors', 'products', 'inventory', 'customers',
                                      'transactions', 'interactions')}
     tx = tables['transactions']

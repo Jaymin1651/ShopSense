@@ -1,5 +1,6 @@
 # Render Blueprint: PostgreSQL + API + dashboard. In Render: New > Blueprint > pick this repository.
-# You are asked for ADMIN_EMAIL and ADMIN_PASSWORD; JWT_SECRET is generated. See docs/DEPLOYMENT_GUIDE.md.
+# You are asked for ADMIN_EMAIL, ADMIN_PASSWORD (12+ characters), DEMO_DATA and the dashboard's API_URL;
+# JWT_SECRET is generated. See docs/DEPLOYMENT_GUIDE.md.
 databases:
   - name: shopsense-db
     databaseName: shopsense
@@ -23,13 +24,18 @@ services:
         sync: false
       - key: ADMIN_PASSWORD
         sync: false
-      # One process runs the API and the workflow scheduler (no paid background worker needed).
+      # "true" loads the demo shop (same demo logins as on a laptop) into an empty database.
+      # Only for a public demo: those passwords are public. Leave "false" for real users.
+      - key: DEMO_DATA
+        sync: false
+      # The free plan has 512 MB of memory. Measured on the demo data: the API peaks at about 330 MB with the
+      # scheduler and MLflow off, but about 530-570 MB with them on. On a plan with 1 GB+ set
+      # SCHEDULER_IN_API=true, MLFLOW_ENABLED=1, MLFLOW_TRACKING_URI=sqlite:////tmp/mlflow/mlflow.db and
+      # MLFLOW_ARTIFACT_ROOT=file:///tmp/mlflow/mlruns.
       - key: SCHEDULER_IN_API
-        value: 'true'
-      - key: MLFLOW_TRACKING_URI
-        value: sqlite:////tmp/mlflow/mlflow.db
-      - key: MLFLOW_ARTIFACT_ROOT
-        value: file:///tmp/mlflow/mlruns
+        value: 'false'
+      - key: MLFLOW_ENABLED
+        value: '0'
   - type: web
     name: shopsense-dashboard
     runtime: docker
@@ -37,5 +43,7 @@ services:
     plan: free
     healthCheckPath: /_stcore/health
     envVars:
-      - key: API_HOSTPORT
-        fromService: {type: web, name: shopsense-api, property: hostport}
+      # The API's public address, e.g. https://shopsense-api.onrender.com (copy it from the API service page).
+      # Free services cannot receive private-network traffic, so the internal address does not work on the free plan.
+      - key: API_URL
+        sync: false
