@@ -38,7 +38,7 @@ Then put a TLS reverse proxy in front (Caddy example: `shopsense.example.com { r
 1. Push the repository to GitHub.
 2. In Render: **New > Blueprint**, choose the repository. Render reads `render.yaml`.
 3. Answer the prompts: `ADMIN_EMAIL` and `ADMIN_PASSWORD` (12+ characters); `DEMO_DATA` (`true` only for a public demo, see below, otherwise `false`); and the dashboard's `API_URL`, the API's public address such as `https://shopsense-api.onrender.com`. `JWT_SECRET` is generated and `DATABASE_URL` is wired from the database.
-4. Deploy. The API container runs migrations, creates the admin, starts the demo-data load in the background if `DEMO_DATA=true`, then starts the API. Health checks: `/ready` (API) and `/_stcore/health` (dashboard).
+4. Deploy. The API container waits for the database (up to 5 minutes, `DB_WAIT_SECONDS`; a new free database can take that long to start), runs migrations, creates the admin, starts the demo-data load in the background if `DEMO_DATA=true`, then starts the API. Health checks: `/ready` (API) and `/_stcore/health` (dashboard).
 5. If Render gave the API a different address than the one you entered, change `API_URL` on the dashboard service (Environment) and save; the dashboard restarts.
 6. Open the dashboard address and sign in.
 

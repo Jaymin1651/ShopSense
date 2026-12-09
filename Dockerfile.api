@@ -20,4 +20,4 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=40s --retries=3 \
   CMD python -c "import os,urllib.request;urllib.request.urlopen(f'http://localhost:{os.getenv(\"PORT\",\"8000\")}/ready',timeout=4)"
 # Migrations, optional first admin, then the API. WEB_CONCURRENCY = number of worker processes.
-CMD ["sh", "-c", "alembic upgrade head && if [ -n \"${ADMIN_EMAIL:-}\" ] && [ -n \"${ADMIN_PASSWORD:-}\" ]; then python -m scripts.bootstrap_admin || exit 1; fi && (python -m scripts.demo_bootstrap &) && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-1} --proxy-headers --timeout-keep-alive ${KEEP_ALIVE_SECONDS:-75}"]
+CMD ["sh", "-c", "python -m scripts.wait_for_db && alembic upgrade head && if [ -n \"${ADMIN_EMAIL:-}\" ] && [ -n \"${ADMIN_PASSWORD:-}\" ]; then python -m scripts.bootstrap_admin || exit 1; fi && (python -m scripts.demo_bootstrap &) && exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000} --workers ${WEB_CONCURRENCY:-1} --proxy-headers --timeout-keep-alive ${KEEP_ALIVE_SECONDS:-75}"]
